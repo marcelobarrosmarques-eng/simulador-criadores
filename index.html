@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de receita de criadores</title>
-<meta name="claude:search" content="Simulador em português que busca canais do YouTube pelo nome, estima o faturamento a partir das views e calcula o engajamento e a receita de publis no Instagram. A pessoa ajusta views, nicho, RPM, alcance, curtidas e preços, vê a projeção de 12 meses e compara canais salvos. Visual em faixas vermelha e magenta, com um player de vídeo e um post como painéis. Também: calculadora de RPM, calculadora de monetização, calculadora de engajamento.">
+<meta name="claude:search" content="Simulador em português que busca canais do YouTube pelo nome e perfis profissionais do Instagram, estima o faturamento a partir das views e calcula o engajamento e a receita de publis no Instagram. A pessoa ajusta views, nicho, RPM, alcance, curtidas e preços, vê a projeção de 12 meses e compara canais salvos. Visual em faixas vermelha e magenta, com um player de vídeo e um post como painéis. Também: calculadora de RPM, calculadora de monetização, calculadora de engajamento.">
 <meta name="description" content="Estime o faturamento de canais do YouTube por views e o engajamento e a receita de publis no Instagram.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9231a'/%3E%3Crect x='13' y='34' width='9' height='16' fill='%23fff'/%3E%3Crect x='27' y='25' width='9' height='25' fill='%23fff'/%3E%3Crect x='41' y='14' width='9' height='36' fill='%23ffc46b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
@@ -61,25 +61,25 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <p>Elaborado por Marcelo Barros Marques · <a href="https://marcelomarques221979.substack.com/">Substack</a></p></div>
 <nav aria-label="Seções"><a href="#youtube">YouTube</a><a href="#instagram">Instagram</a><a href="#projecao">Projeção</a><a href="#comparar">Comparar</a><a href="#metodo">Método</a></nav></header>
 <style>
-#busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end;max-width:760px}#busca input{height:52px;font-size:18px}#busca button{min-height:52px;background:#120c0c;color:#fff;border-color:#120c0c;padding:0 26px}#busca button:disabled{opacity:.55;cursor:default}
-.bus{margin-bottom:30px}#bMsg{margin-top:10px;max-width:70ch;font-weight:500}#bMsg:empty{display:none}
+.busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end;max-width:760px}.busca input{height:52px;font-size:18px}.busca button{min-height:52px;background:#120c0c;color:#fff;border-color:#120c0c;padding:0 26px}.busca button:disabled{opacity:.55;cursor:default}
+.bus{margin-bottom:30px}.bmsg{margin-top:10px;max-width:70ch;font-weight:500}.bmsg:empty{display:none}
 #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:12px}#lista:empty{display:none}
-#lista button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 12px;background:#120c0c;color:#fff;border-color:transparent;line-height:1.3}#lista b,#achado b{overflow-wrap:anywhere}#lista small{color:#d9cbc8;display:block}
+#lista button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 12px;background:#120c0c;color:#fff;border-color:transparent;line-height:1.3}#lista b,.achado b{overflow-wrap:anywhere}#lista small{color:#d9cbc8;display:block}
 .av{flex:none;width:44px;height:44px;border-radius:50%;background:#574845;object-fit:cover;display:block}
-#achado{margin-top:14px;background:#120c0c;border-radius:12px;padding:18px clamp(16px,2.4vw,28px)}#achado[hidden]{display:none}.ach{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ach a{font-size:19px}#achado .sm{color:#d9cbc8}
+.achado{margin-top:14px;background:#120c0c;border-radius:12px;padding:18px clamp(16px,2.4vw,28px)}.achado[hidden]{display:none}.ach{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ach a{font-size:19px}.achado .sm{color:#d9cbc8}
 .bases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.bases button{text-align:left;padding:12px 14px;border-color:#77625f;line-height:1.35}.bases button[aria-pressed=true]{background:#fff;color:#1a1010;border-color:#fff}.bases small{display:block}
-#kBox{max-width:760px;margin-top:6px}#kBox ol{margin:12px 0 0;padding-left:20px;font-size:15px}#kBox li{margin-bottom:5px}#kBox code{background:rgba(0,0,0,.28);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
-@media(max-width:560px){#busca,.bases{grid-template-columns:minmax(0,1fr)}}
+.kbox{max-width:760px;margin-top:6px}.kbox ol{margin:12px 0 0;padding-left:20px;font-size:15px}.kbox li{margin-bottom:5px}.ck{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0 0;font-weight:500}.ck input{width:20px;height:20px;accent-color:#120c0c;margin:0}.kbox code{background:rgba(0,0,0,.28);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:560px){.busca,.bases{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="bus">
-<form id="busca"><div><label for="q">Buscar canal no YouTube</label><input type="text" id="q" placeholder="Nome, @identificador ou link" autocomplete="off" enterkeyhint="search"></div><button type="submit" id="bGo">Buscar</button></form>
-<p id="bMsg" role="status"></p>
-<details id="kBox"><summary id="kSum">Configurar a chave da API do YouTube</summary>
+<form id="busca" class="busca"><div><label for="q">Buscar canal no YouTube</label><input type="text" id="q" placeholder="Nome, @identificador ou link" autocomplete="off" enterkeyhint="search"></div><button type="submit" id="bGo">Buscar</button></form>
+<p id="bMsg" class="bmsg" role="status"></p>
+<details id="kBox" class="kbox"><summary id="kSum">Configurar a chave da API do YouTube</summary>
 <label for="chave">Cole a sua chave</label><input type="password" id="chave" autocomplete="off" spellcheck="false">
 <p class="sm" style="margin-top:6px">A chave fica guardada só neste navegador e é enviada apenas ao Google. Não a escreva no código do site nem no GitHub.</p>
 <ol><li>Em <a href="https://console.cloud.google.com/">console.cloud.google.com</a>, crie um projeto.</li><li>Em APIs e serviços, abra a Biblioteca e ative a YouTube Data API v3.</li><li>Em Credenciais, crie uma chave de API.</li><li>Na chave, restrinja a API a YouTube Data API v3 e os sites a <code id="host"></code>.</li></ol>
 <button type="button" id="kDel" hidden style="margin-top:8px">Esquecer chave</button></details>
-<div id="lista"></div><div id="achado" hidden></div></div>
+<div id="lista"></div><div id="achado" class="achado" hidden></div></div>
 <div class="two">
 <div class="player"><div class="scr">
 <p class="lb">Receita estimada do YouTube por mês</p>
@@ -119,6 +119,15 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </style>
 <section class="band on" style="background:var(--mag)" id="instagram"><div class="in stk" style="gap:26px">
 <h2>Engajamento e publis no Instagram</h2>
+<div><form id="iBusca" class="busca"><div><label for="iq">Buscar perfil profissional no Instagram</label><input type="text" id="iq" placeholder="@perfil ou link" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></div><button type="submit" id="iGo">Buscar</button></form>
+<p id="iMsg" class="bmsg" role="status"></p>
+<details id="tBox" class="kbox"><summary id="tSum">Configurar o acesso à API do Instagram</summary>
+<label for="itk">Cole o seu token de acesso da Meta</label><input type="password" id="itk" autocomplete="off" spellcheck="false">
+<label class="ck" for="iLem"><input type="checkbox" id="iLem">Lembrar neste navegador</label>
+<p class="sm">O token dá acesso a dados da sua conta. Sem essa opção marcada, ele some ao fechar a aba. É enviado apenas à Meta. Não o escreva no código do site nem no GitHub.</p>
+<ol><li>No aplicativo do Instagram, mude a sua conta para profissional.</li><li>Vincule-a a uma Página do Facebook que você administra.</li><li>Em <a href="https://developers.facebook.com/apps/">developers.facebook.com</a>, crie um aplicativo com a API do Instagram por login do Facebook.</li><li>No <a href="https://developers.facebook.com/tools/explorer/">Explorador da Graph API</a>, gere um token de usuário com <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>pages_show_list</code> e <code>pages_read_engagement</code>.</li><li>No <a href="https://developers.facebook.com/tools/debug/accesstoken/">Depurador de token</a>, estenda a validade para cerca de 60 dias.</li></ol>
+<button type="button" id="tDel" hidden style="margin-top:8px">Esquecer token</button></details>
+<div id="iAch" class="achado" hidden></div></div>
 <div class="two">
 <div class="post">
 <div class="who"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="var(--insta)"/><circle cx="22" cy="17" r="7" fill="#fff"/><path d="M8 37a14 12 0 0 1 28 0a22 22 0 0 1-28 0z" fill="#fff"/></svg><div><b id="igName"></b><span class="sm num" id="igFol"></span></div></div>
@@ -194,6 +203,7 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:v
 <div><h3>Instagram</h3><p>Por alcance: (curtidas + comentários + salvos + envios) ÷ alcance. Por seguidores: (curtidas + comentários) ÷ seguidores. Cada base tem a sua própria referência, porque as duas taxas não são comparáveis entre si.</p><p>Receita = número de publis × preço por formato. Os preços iniciais são as medianas pedidas por criadores brasileiros na faixa de seguidores. São preços pedidos, não contratos fechados, e guias de mercado trazem valores bem maiores. O engajamento não altera o preço automaticamente.</p></div>
 <div><h3>Limites</h3><ul><li>O YouTube não publica RPM por país nem por nicho. As faixas vêm de levantamentos de mercado sem metodologia aberta, e canais reais podem ficar fora delas.</li><li>A receita de anúncios costuma cair em janeiro e fevereiro e subir no fim do ano. A projeção não inclui esse efeito.</li><li>Os valores são brutos, antes de impostos e custos. Não entram Premium, membros, afiliados nem produtos próprios.</li><li>Na projeção, as publis do Instagram ficam constantes.</li></ul></div>
 <div><h3>Busca de canal</h3><p>O YouTube não divulga as views mensais de um canal. O site lê os vídeos publicados nos últimos 90 dias, soma as views e converte em ritmo mensal. Views recentes em vídeos antigos ficam de fora, o que subestima canais com catálogo forte. A alternativa é a média histórica: views totais divididas pela idade do canal.</p><p>A separação entre vídeos longos e Shorts usa as listas do próprio canal e, na falta delas, a duração de até 3 minutos.</p></div>
+<div><h3>Busca de perfil no Instagram</h3><p>A API da Meta informa seguidores, curtidas, comentários e visualizações de contas profissionais. O site usa a média dos 12 posts mais recentes e deixa de fora os publicados há menos de 24 horas, quando restam ao menos três. Posts com curtidas ocultas não entram na média de curtidas.</p><p>Alcance, salvos e envios só estão disponíveis para o seu próprio perfil. Nos demais, o site mostra a taxa por seguidores. Visualizações não são alcance: a mesma pessoa pode gerar várias.</p></div>
 <div><h3>Views públicas e views que rendem</h3><p>Desde agosto de 2026, a view pública conta assim que o vídeo começa a tocar, inclusive na reprodução automática. A receita e a regra dos 10 milhões usam views qualificadas, que são menos. Com dados buscados, reduza “Views com anúncio” nos ajustes finos se a estimativa parecer alta.</p><p>As receitas são estimativas deste site, não dados publicados ou aprovados pelo YouTube. A busca usa os serviços de API do YouTube, sujeitos aos <a href="https://www.youtube.com/t/terms">Termos do YouTube</a> e à <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>. Os números buscados expiram em 30 dias neste navegador.</p></div>
 <div style="grid-column:1/-1"><h3>CPM por nicho e RPM resultante, em R$ por mil</h3><div class="scroll"><table id="tn"></table></div></div>
 <div style="grid-column:1/-1"><h3>Fontes, consultadas em 25 de dezembro de 2026</h3><ul id="src"></ul></div>
@@ -214,7 +224,7 @@ const EA=[[1e4,'1 mil a 10 mil',1.1,2.4,3.8,5.9],[5e4,'10 mil a 50 mil',.8,1.8,2
 // Engajamento por seguidores: [teto, rótulo, mínimo, máximo]
 const ES=[[1e4,'até 10 mil',3.42,5.67],[5e4,'10 mil a 50 mil',2.15,3.42],[1e5,'50 mil a 100 mil',1.53,2.15],[5e5,'100 mil a 500 mil',1.12,1.53],[1/0,'mais de 500 mil',.81,1.12]];
 const INT=['views','shorts','vids','fol','reach','likes','com','sav','sha','nre','nst','nfe'],DEC=['rpm','mon','srpm','ext','mult','pre','pst','pfe','usd','gy','goal'];
-const D={nome:'Canal de exemplo',niche:2,mode:'nicho',base:'alc',views:500000,shorts:600000,rpm:12,mon:70,srpm:1.1,ext:0,mult:5,vids:8,fol:48000,reach:12000,likes:240,com:14,sav:16,sha:20,nre:2,nst:4,nfe:1,pre:200,pst:80,pfe:150,own:{},usd:5.6779,gy:2,goal:15000,yt:0};
+const D={nome:'Canal de exemplo',niche:2,mode:'nicho',base:'alc',views:500000,shorts:600000,rpm:12,mon:70,srpm:1.1,ext:0,mult:5,vids:8,fol:48000,reach:12000,likes:240,com:14,sav:16,sha:20,nre:2,nst:4,nfe:1,pre:200,pst:80,pfe:150,own:{},usd:5.6779,gy:2,goal:15000,yt:0,igd:0};
 const EX=[{...D,nome:'Exemplo: games',niche:6,views:2500000,shorts:4500000,fol:120000,reach:26000,likes:700,com:60,sav:30,sha:50,nre:1,nst:2,nfe:0},{...D,nome:'Exemplo: finanças',niche:0,views:180000,shorts:90000,fol:22000,reach:7000,likes:230,com:25,sav:60,sha:35,nre:3,nst:6,nfe:1}];
 let S={...D,own:{}},L=EX.map(e=>({...e,own:{}})),gone=null;
 const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -267,15 +277,15 @@ function render(){
  const s90=S.shorts*3;
  $('shNote').textContent=S.shorts?`Seus Shorts somam cerca de ${vw(s90)} em 90 dias. Para dividir a receita de anúncios de Shorts, o YouTube passa a exigir 10 milhões nesse período. `+(s90>=1e7?'Você já está acima do limite.':`Abaixo disso, ${M0<RULE?'a projeção zera essa receita a partir de fevereiro':'essa receita fica zerada'}; os vídeos longos seguem rendendo.`):'Para dividir a receita de anúncios de Shorts, o canal precisará de 10 milhões de views de Shorts em 90 dias. Os vídeos longos seguem rendendo.';
  // Instagram
- $('igName').textContent=S.nome||'Sem nome';$('igFol').textContent=cmp(S.fol)+(S.fol>=1e6?' de':'')+' seguidores';
+ $('igName').textContent=S.nome||'Sem nome';$('igFol').textContent=cmp(S.fol)+(S.fol>=1e6?' de':'')+' seguidores'+(S.igd?' · dados de '+new Date(S.igd).toLocaleDateString('pt-BR'):'');
  const alc=S.base==='alc',den=alc?S.reach:S.fol,er=den?(S.likes+S.com+(alc?S.sav+S.sha:0))/den*100:0;
- $('erBig').textContent=den?pct(er):'–';
+ const semC=den>0&&!S.likes;$('erBig').textContent=den&&!semC?pct(er):'–';
  const t=tier(alc?EA:ES,S.fol),max=Math.max(alc?t[5]*1.18:t[3]*1.5,Math.min(er*1.08,(alc?t[5]:t[3])*1.9)),x=q=>Math.min(99,q/max*100);
  let txt,ticks,ok;
  if(alc){txt=er<t[2]?'Abaixo de três quartos das contas':er<t[3]?'Abaixo da média das contas':er<t[4]?'Acima da média das contas':er<t[5]?'Entre os 25% melhores perfis':'Entre os 10% melhores perfis';ticks=[[t[2],'25% inferiores'],[t[3],'média'],[t[4],'25% melhores'],[t[5],'10% melhores']];ok=[t[2],t[4]]}
  else{txt=er<t[2]?'Abaixo do habitual':er<=t[3]?'Dentro do habitual':'Acima do habitual';ticks=[[t[2],'piso habitual'],[t[3],'teto habitual']];ok=[t[2],t[3]]}
- $('erTxt').textContent=den?`${txt} na faixa de ${t[1]} seguidores.`:'Informe '+(alc?'o alcance':'os seguidores')+' para calcular.';
- const short=$('gauge').clientWidth<470,ab={'25% inferiores':'P25','25% melhores':'P75','10% melhores':'P90'};
+ $('erTxt').textContent=semC?'Informe as curtidas para calcular.':den?`${txt} na faixa de ${t[1]} seguidores.`:'Informe '+(alc?'o alcance':'os seguidores')+' para calcular.';
+ const short=$('gauge').clientWidth<470,ab={'25% inferiores':'P25','25% melhores':'P75','10% melhores':'P90','piso habitual':'piso','teto habitual':'teto'};
  $('gauge').innerHTML=`<div class="tr"></div><div class="ok" style="left:${x(ok[0])}%;width:${x(ok[1])-x(ok[0])}%"></div>${ticks.map(([q,n])=>`<div class="tk" style="left:${x(q)}%"><b>${nf(q,q%1&&q*10%1?2:1)}%</b><br>${short&&ab[n]||n}</div>`).join('')}<div class="me" style="left:${x(er)}%"></div>`;
  $('gauge').setAttribute('aria-label',`Seu engajamento é ${pct(er)}. Referências: `+ticks.map(([q,n])=>n+' '+nf(q,2)+'%').join(', '));
  $('erForm').textContent=alc?'Curtidas, comentários, salvos e envios divididos pelo alcance.':'Curtidas e comentários divididos pelos seguidores.';
@@ -314,7 +324,7 @@ const tip=e=>{const i=e.target.dataset?.i;if(i===undefined){$('tip').hidden=true
 for(const ev of['pointermove','pointerdown','focusin'])$('chart').addEventListener(ev,tip);
 for(const ev of['pointerleave','focusout'])$('chart').addEventListener(ev,()=>{$('tip').hidden=true});
 
-for(const k of[...INT,...DEC]){const e=$(k);e.addEventListener('input',()=>{S[k]=clamp(k,parse(e.value,DEC.includes(k)));if(['pre','pst','pfe'].includes(k))S.own[k]=1;if(k==='views'||k==='shorts')S.yt=0;render()});e.addEventListener('blur',()=>{e.value=show(k)})}
+for(const k of[...INT,...DEC]){const e=$(k);e.addEventListener('input',()=>{S[k]=clamp(k,parse(e.value,DEC.includes(k)));if(['pre','pst','pfe'].includes(k))S.own[k]=1;if(k==='views'||k==='shorts')S.yt=0;if(['fol','likes','com','sav','sha','reach'].includes(k))S.igd=0;render()});e.addEventListener('blur',()=>{e.value=show(k)})}
 $('nome').addEventListener('input',e=>{S.nome=e.target.value;render()});
 $('scrub').addEventListener('input',e=>{S.views=fromS(+e.target.value);S.yt=0;render()});
 $('niches').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.n==='-1')return;S.niche=+b.dataset.n;S.mode='nicho';render()});
@@ -325,7 +335,7 @@ const say=t=>{$('msg').textContent=t};
 const copyOf=s=>{const c={...s,own:{...s.own}};delete c.cur;return c};
 $('save').addEventListener('click',()=>{const c=copyOf(S),i=L.findIndex(s=>s.nome===c.nome);gone=null;if(i>=0)L[i]=c;else L.push(c);say(i>=0?'Cenário atualizado.':'Cenário salvo neste navegador.');render()});
 $('cmp').addEventListener('click',e=>{const d=e.target.dataset;if(d.load!==undefined){gone={S:copyOf(S),L:[...L]};S=copyOf(L[+d.load]);say('Cenário aberto.');render()}else if(d.del!==undefined){gone={S:copyOf(S),L:[...L]};L.splice(+d.del,1);say('Cenário excluído.');render()}});
-$('reset').addEventListener('click',()=>{gone={S:copyOf(S),L:[...L]};S=copyOf(D);R=null;paint();say('Exemplo restaurado.');render()});
+$('reset').addEventListener('click',()=>{gone={S:copyOf(S),L:[...L]};S=copyOf(D);R=null;paint();$('iAch').hidden=true;$('iMsg').textContent='';say('Exemplo restaurado.');render()});
 
 // ---- Busca de canal (YouTube Data API v3) ----
 const KK='simcriadores.chave',DAY=864e5,MON=30.4375,preview=/claude/i.test(location.hostname)||!!window.claude;
@@ -400,12 +410,58 @@ $('kDel').addEventListener('click',()=>{key='';try{localStorage.removeItem(KK)}c
 $('host').textContent=/^http/.test(location.protocol)&&!preview?location.host+'/*':'seu-usuario.github.io/*';
 if(preview){$('bGo').disabled=true;tell('A busca funciona no site publicado, como no GitHub Pages. Esta prévia no Claude não permite conexão com o YouTube.')}
 keyUi();
+// ---- Busca de perfil (Instagram, Business Discovery) ----
+const TK='simcriadores.igtoken',GR='https://graph.facebook.com/v26.0/';
+let tok='',me=null,iturn=0;
+try{tok=sessionStorage.getItem(TK)||localStorage.getItem(TK)||'';$('iLem').checked=!!localStorage.getItem(TK)}catch(e){}
+const itell=t=>{$('iMsg').textContent=t};
+const tokUi=()=>{$('itk').value=tok;$('tDel').hidden=!tok;$('tSum').textContent=tok?'Acesso ao Instagram configurado':'Configurar o acesso à API do Instagram'};
+const keep=()=>{try{sessionStorage.removeItem(TK);localStorage.removeItem(TK);if(tok)($('iLem').checked?localStorage:sessionStorage).setItem(TK,tok)}catch(e){}};
+const graph=async(path,q)=>{const u=await fetch(GR+path+'?'+new URLSearchParams({...q,access_token:tok})),j=await u.json().catch(()=>({}));
+ if(!u.ok||j.error){const e=new Error(j.error?.message||'');e.status=u.status;e.code=j.error?.code;e.sub=j.error?.error_subcode;throw e}return j};
+const iwhy=e=>e.say||(!e.status?'Não foi possível conectar ao Instagram. Verifique a internet ou um bloqueador do navegador, que costuma barrar a Meta, e tente de novo.':
+ e.code===190||e.code===102?'O token é inválido ou expirou. Gere outro no Explorador da Graph API.':
+ e.code===24||e.code===110||e.sub===2207013?'Perfil não encontrado. A API só mostra contas profissionais, comerciais ou de criador, sem restrição de idade.':
+ [4,17,32,613].includes(e.code)?'O limite de consultas por hora foi atingido. Tente de novo mais tarde.':
+ e.code===10||(e.code>=200&&e.code<300)?'O token não tem todas as permissões. Gere outro com as quatro listadas na configuração.':
+ 'O Instagram não respondeu como esperado (erro '+(e.code||e.status)+'). Tente de novo em instantes.');
+const user=t=>{t=t.trim();const m=t.match(/instagram\.com\/([^\/?#\s]+)/i);t=(m?m[1]:t.replace(/^@/,'')).toLowerCase();return/^[a-z0-9._]{1,30}$/.test(t)&&!['p','reel','reels','stories','explore'].includes(t)?t:''};
+const mean=v=>v.length?sum(v)/v.length:null;
+const pick=a=>{const old=a.filter(m=>Date.now()-Date.parse(m.timestamp)>=DAY);return(old.length>=3?old:a).slice(0,12)};
+async function perfil(u,my){
+ if(!me){const pg=(await graph('me/accounts',{fields:'instagram_business_account{id,username}',limit:100})).data||[];me=pg.map(p=>p.instagram_business_account).filter(Boolean);
+  if(!me.length){me=null;throw Object.assign(new Error(),{say:'O token funciona, mas não encontrei uma conta profissional do Instagram vinculada às suas Páginas do Facebook. Confira os passos 1 e 2 da configuração.'})}}
+ const own=me.find(x=>(x.username||'').toLowerCase()===u),M='timestamp,media_type,media_product_type,like_count,comments_count,view_count';
+ const b=(await graph((own||me[0]).id,{fields:`business_discovery.username(${u}){username,name,profile_picture_url,followers_count,media_count,media.limit(25){${M}}}`})).business_discovery;
+ const ms=pick(b.media?.data||[]),n=k=>mean(ms.filter(m=>typeof m[k]==='number').map(m=>m[k])),o={fol:b.followers_count||0,likes:n('like_count'),com:n('comments_count'),vw:n('view_count'),n:ms.length};
+ if(own){const it=pick((await graph(own.id+'/media',{fields:'id,timestamp',limit:25})).data||[]);
+  // Posts anteriores à conta profissional não têm métricas: cada um é lido à parte
+  const rs=(await Promise.allSettled(it.map(m=>graph(m.id+'/insights',{metric:'reach,saved,shares'})))).filter(x=>x.status==='fulfilled').map(x=>Object.fromEntries((x.value.data||[]).map(d=>[d.name,d.values?.[0]?.value??d.total_value?.value]))).filter(x=>x.reach>0);
+  if(rs.length)Object.assign(o,{reach:mean(rs.map(x=>x.reach)),sav:mean(rs.map(x=>x.saved||0)),sha:mean(rs.map(x=>x.shares||0)),ni:rs.length})}
+ if(my!==iturn)return;
+ keep();tokUi();$('tBox').open=false;gone={S:copyOf(S),L:[...L]};
+ const IG=['fol','reach','likes','com','sav','sha','nre','nst','nfe'],ex=[D,...EX].some(e=>IG.every(k=>S[k]===e[k]));if(ex)S.nre=S.nst=S.nfe=0;
+ for(const[k,v]of Object.entries({fol:o.fol,likes:o.likes,com:o.com,reach:o.reach,sav:o.sav,sha:o.sha}))S[k]=Math.round(v||0);
+ S.own={};S.base=o.reach?'alc':'seg';S.igd=Date.now();if(!S.yt)S.nome=(b.name||b.username).slice(0,40);
+ const img=/^https:\/\//.test(b.profile_picture_url||'')?`<img class="av" src="${esc(b.profile_picture_url)}" alt="" referrerpolicy="no-referrer">`:'<span class="av"></span>';
+ $('iAch').innerHTML=`<div class="ach" style="margin:0">${img}<div><b><a href="https://www.instagram.com/${esc(b.username)}/">@${esc(b.username)}</a></b><span class="sm" style="display:block">${qtd(o.fol,'seguidor','seguidores')} · ${qtd(b.media_count||0,'post','posts')}${o.vw!==null?` · ${cmp(Math.round(o.vw))} visualizações por post`:''} · Fonte: Instagram</span></div></div>`;$('iAch').hidden=false;
+ itell((o.n?`Média ${o.n===1?'de 1 post':'dos '+o.n+' posts mais recentes'}.`:'O perfil não tem posts visíveis para calcular o engajamento.')+(o.n&&o.likes===null?' As curtidas estão ocultas: preencha-as à mão.':'')+(o.reach?` Alcance, salvos e envios vêm de ${o.ni} ${o.ni===1?'post':'posts'} com métricas.`:own?' Seus posts ainda não têm métricas de alcance. Elas só existem para o que foi publicado depois da mudança para conta profissional.':' Alcance, salvos e envios não são públicos, então mostro a taxa por seguidores.')+(ex?' Informe quantas publis o perfil faz por mês para estimar a receita.':''));
+ render()}
+$('iBusca').addEventListener('submit',async e=>{e.preventDefault();if(preview)return;const u=user($('iq').value),t=$('itk').value.trim();
+ if(!u){itell('Digite o @ do perfil ou cole o link dele.');$('iq').focus();return}
+ if(!t){$('tBox').open=true;itell('Para buscar, configure o acesso à API do Instagram. É gratuito.');$('itk').focus();return}
+ if(t!==tok){tok=t;me=null}const my=++iturn;$('iGo').disabled=true;$('iAch').hidden=true;itell('Buscando…');
+ try{await perfil(u,my)}catch(x){if(my===iturn)itell(iwhy(x))}finally{if(my===iturn)$('iGo').disabled=false}});
+$('iLem').addEventListener('change',()=>{if(tok&&me)keep()});
+$('tDel').addEventListener('click',()=>{tok='';me=null;$('iLem').checked=false;keep();tokUi();itell('Token apagado deste navegador.')});
+if(preview){$('iGo').disabled=true;itell('A busca funciona no site publicado, como no GitHub Pages. Esta prévia no Claude não permite conexão com o Instagram.')}
+tokUi();
 $('undo').addEventListener('click',()=>{if(!gone)return;S=gone.S;L=gone.L;gone=null;say('Desfeito.');render()});
 $('copy').addEventListener('click',async()=>{const a=month(S,0,1),t=`${S.nome||'Cenário'}\nYouTube: ${nf(S.views)} views longas e ${nf(S.shorts)} de Shorts por mês, RPM ${brl(rpmL(S,1))}\n${NAM.map((n,j)=>n+': '+brl(a[j])+' por mês').join('\n')}\nTotal por mês: ${brl(sum(a))} (${rng(sum(month(S,0,0)),sum(month(S,0,2)))})\nTotal em 12 meses: ${brl(year(S,1))}\nEngajamento no Instagram: ${$('erBig').textContent} ${S.base==='alc'?'por alcance':'por seguidores'}\nEstimativa bruta, antes de impostos.`;
  try{await navigator.clipboard.writeText(t);$('out').hidden=true;say('Resumo copiado.')}catch(e){$('out').hidden=false;$('out').value=t;$('out').select();say('Copie o texto abaixo.')}});
 
 $('tn').innerHTML='<thead><tr><th>Nicho</th><th>CPM</th><th>RPM central</th><th>Faixa do RPM</th></tr></thead><tbody>'+N.map((n,i)=>`<tr><td>${n[0]}</td><td>${n[1]} a ${n[2]}</td><td>${nf(rpmN(D,i,1),2)}</td><td>${nf(rpmN(D,i,0),2)} a ${nf(rpmN(D,i,2),2)}</td></tr>`).join('')+'</tbody>';
-$('src').innerHTML=[['CPM por nicho, views com anúncio (60% a 80%) e RPM de Shorts','bisnis.cam','https://www.bisnis.cam/post/quanto-o-youtube-paga-por-visualizacao/'],['Público dos EUA paga de 5 a 10 vezes mais; o simulador parte de 5','Engaja Fácil','https://engajafacil.com/blog/youtube/quanto-youtube-paga-1000-views'],['Regras do Programa de Parcerias a partir de fevereiro de 2027','Blog do YouTube','https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/'],['Contagem de views públicas desde agosto de 2026','API do YouTube','https://developers.google.com/youtube/v3/revision_history'],['Requisitos atuais do Programa de Parcerias','Ajuda do YouTube','https://support.google.com/youtube/answer/72851?hl=pt-BR'],['Engajamento por alcance, 50 mil contas, 1º trimestre de 2026','Admetrics','https://useadmetrics.com/benchmarks/instagram-engagement-rate-2026'],['Engajamento por seguidores, sem confirmação independente','CreatiCalc','https://creaticalc.com/engagement-rate-benchmarks'],['Preços pedidos por publi no Brasil, outubro de 2026','Veeras','https://veeras.com.br/pesquisa/estado-influencer-marketing-brasil-2026'],['CPM de publis de R$ 15 a R$ 35','Viral','https://viral.doti.gg/blog/quanto-cobrar-por-publi-com-influencer-de-ia-em-2026-tabela-de-precos-por-seguidores-e-nicho'],['PTAX de R$ 5,6779 em 24/12/2026','INCO, com dados do Banco Central','https://inco.vc/mercados/dolar']].map(([a,b,u])=>`<li>${a}: <a href="${u}">${b}</a></li>`).join('');
+$('src').innerHTML=[['CPM por nicho, views com anúncio (60% a 80%) e RPM de Shorts','bisnis.cam','https://www.bisnis.cam/post/quanto-o-youtube-paga-por-visualizacao/'],['Público dos EUA paga de 5 a 10 vezes mais; o simulador parte de 5','Engaja Fácil','https://engajafacil.com/blog/youtube/quanto-youtube-paga-1000-views'],['Regras do Programa de Parcerias a partir de fevereiro de 2027','Blog do YouTube','https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/'],['Contagem de views públicas desde agosto de 2026','API do YouTube','https://developers.google.com/youtube/v3/revision_history'],['Dados de perfis profissionais do Instagram','API da Meta','https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/business_discovery'],['Requisitos atuais do Programa de Parcerias','Ajuda do YouTube','https://support.google.com/youtube/answer/72851?hl=pt-BR'],['Engajamento por alcance, 50 mil contas, 1º trimestre de 2026','Admetrics','https://useadmetrics.com/benchmarks/instagram-engagement-rate-2026'],['Engajamento por seguidores, sem confirmação independente','CreatiCalc','https://creaticalc.com/engagement-rate-benchmarks'],['Preços pedidos por publi no Brasil, outubro de 2026','Veeras','https://veeras.com.br/pesquisa/estado-influencer-marketing-brasil-2026'],['CPM de publis de R$ 15 a R$ 35','Viral','https://viral.doti.gg/blog/quanto-cobrar-por-publi-com-influencer-de-ia-em-2026-tabela-de-precos-por-seguidores-e-nicho'],['PTAX de R$ 5,6779 em 24/12/2026','INCO, com dados do Banco Central','https://inco.vc/mercados/dolar']].map(([a,b,u])=>`<li>${a}: <a href="${u}">${b}</a></li>`).join('');
 
 const good=s=>s&&typeof s==='object'?{...D,...Object.fromEntries(Object.entries(s).filter(([k,v])=>k in D&&typeof v===typeof D[k])),own:{...(s.own||{})},niche:N[s.niche]?s.niche:2}:null;
 // Dados da API do YouTube não podem ser guardados por mais de 30 dias
