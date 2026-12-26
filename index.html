@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de receita de criadores</title>
+<meta name="claude:search" content="Simulador em português que busca canais do YouTube pelo nome, estima o faturamento a partir das views e calcula o engajamento e a receita de publis no Instagram. A pessoa ajusta views, nicho, RPM, alcance, curtidas e preços, vê a projeção de 12 meses e compara canais salvos. Visual em faixas vermelha e magenta, com um player de vídeo e um post como painéis. Também: calculadora de RPM, calculadora de monetização, calculadora de engajamento.">
+<meta name="description" content="Estime o faturamento de canais do YouTube por views e o engajamento e a receita de publis no Instagram.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9231a'/%3E%3Crect x='13' y='34' width='9' height='16' fill='%23fff'/%3E%3Crect x='27' y='25' width='9' height='25' fill='%23fff'/%3E%3Crect x='41' y='14' width='9' height='36' fill='%23ffc46b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171111);--ink:light-dark(#1a1010,#f7efed);--mut:light-dark(#655654,#b9a9a6);--line:light-dark(#ddd2d0,#3d302f);--soft:light-dark(#f7f1ef,#221918);
+--red:light-dark(#c9231a,#4a0d09);--mag:light-dark(#8f1255,#3d0825);--long:light-dark(#d7261e,#d2352c);--short:light-dark(#e8940c,#c4952c);--insta:light-dark(#8f1255,#c04a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.05;font-stretch:92%;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:18px;line-height:1.25}
+.band{padding:clamp(30px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}.on{color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+label,.lb{display:block;font-size:14px;font-weight:600;margin-bottom:5px}small,.sm{font-size:14px;line-height:1.45;font-weight:400}
+input[type=text],input[type=password],select{width:100%;height:46px;padding:0 12px;border:1px solid light-dark(#8b7a77,#77625f);border-radius:6px;background:light-dark(#fff,#211716);color:var(--ink);font:500 16px Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+button{min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:6px;background:none;color:inherit;font:600 15px Archivo,Arial,sans-serif;cursor:pointer}
+button.full{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid #ffc46b;outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}.stk{display:grid;gap:18px}
+.seg{display:flex;gap:0;border:1px solid currentColor;border-radius:6px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;padding:0 8px}.seg button[aria-pressed=true]{background:#fff;color:#1a1010}
+.num{font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;align-items:end;margin-bottom:26px}
+.top p{margin-top:8px}nav{display:flex;gap:18px;overflow-x:auto}nav a{flex:none;font-weight:600;font-size:15px;padding:10px 0}
+.player{background:#120c0c;color:#fff;border-radius:12px;overflow:hidden;box-shadow:0 18px 0 -8px rgba(0,0,0,.22)}
+.scr{padding:clamp(18px,2.6vw,32px) clamp(16px,2.6vw,32px) 10px}
+.big{font-size:clamp(40px,6.4vw,76px);font-weight:800;line-height:1;font-stretch:88%;font-variant-numeric:tabular-nums}
+.scr .sm{color:#d9cbc8}
+#niches{display:grid;gap:1px;margin-top:18px}
+#niches button{display:grid;grid-template-columns:minmax(0,12.6em) minmax(0,1fr) 6.2em;gap:12px;align-items:center;min-height:36px;padding:0 8px;border:0;border-radius:4px;text-align:left;font-weight:500;font-size:14px;color:#d9cbc8}
+#niches button:hover{background:#241a19}#niches button[aria-pressed=true]{background:#2e211f;color:#fff;font-weight:700}
+#niches i{position:relative;height:12px;display:block}#niches i b{position:absolute;top:0;bottom:0;border-radius:4px;background:#7c6965}#niches i u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff}
+#niches [aria-pressed=true] i b{background:#ef4a3f}#niches span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar{padding:6px clamp(16px,2.6vw,32px) 18px}
+#scrub{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;--p:50%}
+#scrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ef4a3f var(--p),#574845 var(--p))}
+#scrub::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ef4a3f var(--p),#574845 var(--p))}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#ef4a3f;border:3px solid #fff}
+#scrub::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#ef4a3f;border:3px solid #fff}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;font-size:14px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}details summary::before{content:"+";font-weight:800;font-size:20px;width:14px}details[open]>summary::before{content:"–"}
+.note{border-top:1px solid rgba(255,255,255,.45);padding-top:14px}
+@media(max-width:560px){#niches button{grid-template-columns:minmax(0,1fr) 6em;gap:2px 8px;padding:6px 8px}#niches i{grid-row:2;grid-column:1/-1;margin-top:3px}}
+</style>
+<section class="band on" style="background:var(--red)" id="youtube"><div class="in">
+<header class="top"><div><h1>Simulador de receita de criadores</h1>
+<p>Elaborado por Marcelo Barros Marques · <a href="https://marcelomarques221979.substack.com/">Substack</a></p></div>
+<nav aria-label="Seções"><a href="#youtube">YouTube</a><a href="#instagram">Instagram</a><a href="#projecao">Projeção</a><a href="#comparar">Comparar</a><a href="#metodo">Método</a></nav></header>
+<style>
+#busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end;max-width:760px}#busca input{height:52px;font-size:18px}#busca button{min-height:52px;background:#120c0c;color:#fff;border-color:#120c0c;padding:0 26px}#busca button:disabled{opacity:.55;cursor:default}
+.bus{margin-bottom:30px}#bMsg{margin-top:10px;max-width:70ch;font-weight:500}#bMsg:empty{display:none}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:12px}#lista:empty{display:none}
+#lista button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 12px;background:#120c0c;color:#fff;border-color:transparent;line-height:1.3}#lista b,#achado b{overflow-wrap:anywhere}#lista small{color:#d9cbc8;display:block}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:#574845;object-fit:cover;display:block}
+#achado{margin-top:14px;background:#120c0c;border-radius:12px;padding:18px clamp(16px,2.4vw,28px)}#achado[hidden]{display:none}.ach{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ach a{font-size:19px}#achado .sm{color:#d9cbc8}
+.bases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.bases button{text-align:left;padding:12px 14px;border-color:#77625f;line-height:1.35}.bases button[aria-pressed=true]{background:#fff;color:#1a1010;border-color:#fff}.bases small{display:block}
+#kBox{max-width:760px;margin-top:6px}#kBox ol{margin:12px 0 0;padding-left:20px;font-size:15px}#kBox li{margin-bottom:5px}#kBox code{background:rgba(0,0,0,.28);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:560px){#busca,.bases{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="bus">
+<form id="busca"><div><label for="q">Buscar canal no YouTube</label><input type="text" id="q" placeholder="Nome, @identificador ou link" autocomplete="off" enterkeyhint="search"></div><button type="submit" id="bGo">Buscar</button></form>
+<p id="bMsg" role="status"></p>
+<details id="kBox"><summary id="kSum">Configurar a chave da API do YouTube</summary>
+<label for="chave">Cole a sua chave</label><input type="password" id="chave" autocomplete="off" spellcheck="false">
+<p class="sm" style="margin-top:6px">A chave fica guardada só neste navegador e é enviada apenas ao Google. Não a escreva no código do site nem no GitHub.</p>
+<ol><li>Em <a href="https://console.cloud.google.com/">console.cloud.google.com</a>, crie um projeto.</li><li>Em APIs e serviços, abra a Biblioteca e ative a YouTube Data API v3.</li><li>Em Credenciais, crie uma chave de API.</li><li>Na chave, restrinja a API a YouTube Data API v3 e os sites a <code id="host"></code>.</li></ol>
+<button type="button" id="kDel" hidden style="margin-top:8px">Esquecer chave</button></details>
+<div id="lista"></div><div id="achado" hidden></div></div>
+<div class="two">
+<div class="player"><div class="scr">
+<p class="lb">Receita estimada do YouTube por mês</p>
+<p class="big" id="ytBig" aria-live="polite"></p>
+<p class="sm" id="ytSub" style="margin-top:8px"></p>
+<div id="niches" role="group" aria-label="Receita com vídeos longos, pelas mesmas views, em cada nicho"></div>
+<p class="sm" style="margin-top:8px">Vídeos longos, com as mesmas views em cada nicho. A barra vai do cenário baixo ao alto, e o traço marca o central. Toque em um nicho para usá-lo.</p>
+</div><div class="bar"><input type="range" id="scrub" min="0" max="1000" step="1" aria-label="Views mensais de vídeos longos">
+<div class="ctl num"><span id="scrubNow"></span><span>até 50 milhões</span></div></div></div>
+
+<div class="stk">
+<div><label for="nome">Nome do canal ou perfil</label><input type="text" id="nome" maxlength="40" autocomplete="off"></div>
+<div class="g2"><div><label for="views">Views mensais, vídeos longos</label><input type="text" id="views" inputmode="numeric"></div>
+<div><label for="shorts">Views mensais, Shorts</label><input type="text" id="shorts" inputmode="numeric"></div></div>
+<p class="sm" id="ytDt" hidden></p>
+<div><span class="lb">Como estimar o RPM</span><div class="seg" id="mode"><button type="button" data-v="nicho">Pelo nicho</button><button type="button" data-v="rpm">Tenho meu RPM</button></div></div>
+<div id="boxN" class="g2"><div><label for="ext">Público no exterior de alto CPM (%)</label><input type="text" id="ext" inputmode="decimal"></div>
+<div><label for="mult">Quanto esse público paga a mais (vezes)</label><input type="text" id="mult" inputmode="decimal"></div></div>
+<div id="boxR"><label for="rpm">Seu RPM de vídeos longos (R$ por mil views)</label><input type="text" id="rpm" inputmode="decimal"><p class="sm" style="margin-top:6px">Está no YouTube Studio, em Analytics, na aba de receita.</p></div>
+<details><summary>Ajustes finos</summary><div class="g3" style="padding-top:6px"><div><label for="mon">Views com anúncio (%)</label><input type="text" id="mon" inputmode="decimal"></div><div><label for="srpm">RPM de Shorts (R$)</label><input type="text" id="srpm" inputmode="decimal"></div><div><label for="vids">Vídeos longos por mês</label><input type="text" id="vids" inputmode="numeric"></div></div></details>
+<div class="note"><h3>Shorts: regra muda em 1º de fevereiro de 2027</h3><p class="sm" id="shNote" style="margin-top:6px"></p></div>
+</div></div></div></section>
+
+<style>
+.post{background:light-dark(#fff,#1d1417);color:var(--ink);border-radius:12px;box-shadow:0 18px 0 -8px rgba(0,0,0,.22)}
+.post>div{padding:18px clamp(16px,2.4vw,28px)}.who{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.who svg{flex:none}.who b{display:block;overflow-wrap:anywhere}.post .sm{color:var(--mut)}
+.post .seg{border-color:var(--line)}.post .seg button[aria-pressed=true]{background:var(--mag);color:#fff}
+#gauge{position:relative;height:92px;margin-top:26px}
+#gauge .tr{position:absolute;left:0;right:0;top:14px;height:14px;border-radius:4px;background:light-dark(#eadde4,#3a2831)}
+#gauge .ok{position:absolute;top:14px;height:14px;background:light-dark(#cf8fb3,#7b3a5d)}
+#gauge .me{position:absolute;top:4px;height:34px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px light-dark(#fff,#1d1417)}
+#gauge .tk{position:absolute;top:44px;transform:translateX(-50%);text-align:center;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--line)}.acts label{display:flex;gap:6px;align-items:center}.acts svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pub{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1.3fr);gap:10px 12px;align-items:center}.pub .hd{font-size:14px;font-weight:600}
+@media(max-width:560px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band on" style="background:var(--mag)" id="instagram"><div class="in stk" style="gap:26px">
+<h2>Engajamento e publis no Instagram</h2>
+<div class="two">
+<div class="post">
+<div class="who"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="var(--insta)"/><circle cx="22" cy="17" r="7" fill="#fff"/><path d="M8 37a14 12 0 0 1 28 0a22 22 0 0 1-28 0z" fill="#fff"/></svg><div><b id="igName"></b><span class="sm num" id="igFol"></span></div></div>
+<div><p class="lb">Taxa de engajamento por post</p><p class="big" id="erBig"></p><p id="erTxt" style="margin-top:8px"></p>
+<div id="gauge" role="img"></div>
+<div class="seg" id="base"><button type="button" data-v="alc">Por alcance</button><button type="button" data-v="seg">Por seguidores</button></div>
+<p class="sm" id="erForm" style="margin-top:8px"></p></div>
+<div class="acts">
+<div><label for="likes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z"/></svg>Curtidas</label><input type="text" id="likes" inputmode="numeric"></div>
+<div><label for="com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Comentários</label><input type="text" id="com" inputmode="numeric"></div>
+<div><label for="sav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Salvos</label><input type="text" id="sav" inputmode="numeric"></div>
+<div><label for="sha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-7 5-9 13-9M13 5l5 5-5 5"/></svg>Envios</label><input type="text" id="sha" inputmode="numeric"></div>
+</div></div>
+
+<div class="stk">
+<div class="g2"><div><label for="fol">Seguidores</label><input type="text" id="fol" inputmode="numeric"></div><div><label for="reach">Alcance médio por post</label><input type="text" id="reach" inputmode="numeric"></div></div>
+<div><p class="lb">Receita com publis por mês</p><p class="big num" id="igBig" style="font-size:clamp(36px,4.6vw,54px)"></p><p class="sm" id="igSub" style="margin-top:6px"></p></div>
+<div class="pub"><span class="hd">Formato</span><span class="hd">Publis por mês</span><span class="hd">Preço (R$)</span>
+<b>Reels</b><input type="text" id="nre" inputmode="numeric" aria-label="Publis em Reels por mês"><input type="text" id="pre" inputmode="decimal" aria-label="Preço por Reels">
+<b>Stories</b><input type="text" id="nst" inputmode="numeric" aria-label="Publis em Stories por mês"><input type="text" id="pst" inputmode="decimal" aria-label="Preço por Stories">
+<b>Feed</b><input type="text" id="nfe" inputmode="numeric" aria-label="Publis no feed por mês"><input type="text" id="pfe" inputmode="decimal" aria-label="Preço por post no feed"></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" id="useMed">Usar medianas da faixa</button><button type="button" id="useCpm">Reels pelo alcance</button></div>
+<div class="note"><h3 id="cpmH"></h3><p class="sm" id="cpmT" style="margin-top:6px"></p></div>
+</div></div></div></section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px;margin:24px 0 30px}.figs>div{border-top:2px solid var(--ink);padding-top:10px}.figs .v{font-size:clamp(28px,3.6vw,44px);font-weight:800;line-height:1.1;font-stretch:90%;font-variant-numeric:tabular-nums}.figs .sm{color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-bottom:8px}.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:-1px}
+.cht{position:relative}#chart{display:block;width:100%;height:320px}#chart text{fill:var(--mut);font:13px Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}#chart .hit{fill:transparent}#chart .hit:hover,#chart .hit:focus{fill:light-dark(rgba(26,16,16,.06),rgba(255,255,255,.07));outline:none}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:9px 12px;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tip[hidden]{display:none}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:14px;font-weight:600;color:var(--mut)}
+.goal{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px 32px;align-items:end;background:var(--soft);border-radius:12px;padding:20px clamp(16px,2.4vw,28px);margin-top:26px}.goal p{font-size:18px;line-height:1.4}
+@media(max-width:560px){#tn{font-size:13px}#tn th,#tn td{padding-right:8px;font-size:13px}#tn td:first-child,#tn th{white-space:normal}}
+@media(max-width:640px){.figs,.goal{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="projecao"><div class="in">
+<h2 id="prT"></h2>
+<div class="figs"><div><p class="lb">Total por mês, hoje</p><p class="v" id="f1"></p><p class="sm" id="f1s"></p></div><div><p class="lb">Total em 12 meses</p><p class="v" id="f2"></p><p class="sm" id="f2s"></p></div><div><p class="lb">Total em 12 meses, em dólar</p><p class="v" id="f3"></p><p class="sm" id="f3s"></p></div></div>
+<div class="g2" style="max-width:520px;margin-bottom:26px"><div><label for="gy">Crescimento mensal das views (%)</label><input type="text" id="gy" inputmode="text"></div><div><label for="usd">Dólar (R$)</label><input type="text" id="usd" inputmode="decimal"></div></div>
+<div class="leg"><span style="--c:var(--long)">Vídeos longos</span><span style="--c:var(--short)">Shorts</span><span style="--c:var(--insta)">Publis no Instagram</span></div>
+<div class="cht"><svg id="chart" role="group" aria-label="Receita mensal projetada por fonte"></svg><div id="tip" hidden></div></div>
+<p class="sm" id="prNote" style="color:var(--mut);margin-top:8px"></p>
+<details><summary>Ver os números mês a mês</summary><div class="scroll"><table id="tb"></table></div></details>
+<div class="goal"><div><label for="goal">Meta de receita por mês (R$)</label><input type="text" id="goal" inputmode="decimal"></div><p id="goalT"></p></div>
+</div></section>
+
+<style>
+#cmp{display:grid;margin:22px 0}.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em 11.5em;gap:6px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row b{overflow-wrap:anywhere}.row .sm{color:var(--mut);display:block}.stackb{display:flex;gap:2px;height:22px}.stackb i{display:block;border-radius:3px;flex:none}.row .t{text-align:right;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}.row .a{display:flex;gap:8px;justify-content:flex-end}.row button{padding:0 11px}
+.acts2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#msg{font-size:15px}
+#out{width:100%;height:190px;margin-top:14px;font:14px/1.5 Archivo,Arial,sans-serif;padding:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr) auto}.row .stackb{grid-column:1/-1;grid-row:2}.row .a{grid-column:1/-1;justify-content:flex-start}}
+</style>
+<section class="band" id="comparar" style="background:var(--soft)"><div class="in">
+<h2>Compare canais e perfis</h2>
+<p style="margin-top:10px;max-width:62ch">Salve o cenário atual com o nome que você deu ao canal e monte outro. As barras mostram a receita mensal central, com as cores do gráfico acima.</p>
+<div id="cmp"></div>
+<div class="acts2"><button type="button" class="full" id="save">Salvar cenário atual</button><button type="button" id="copy">Copiar resumo</button><button type="button" id="reset">Restaurar exemplo</button><button type="button" id="undo" hidden>Desfazer</button><span id="msg" role="status"></span></div>
+<textarea id="out" readonly hidden aria-label="Resumo do cenário"></textarea>
+</div></section>
+
+<style>
+.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(24px,5vw,72px);margin-top:24px}.met p,.met li{max-width:66ch}.met p+p{margin-top:10px}.met h3{margin-bottom:8px}.met ul{margin:0;padding-left:20px}.met li{margin-bottom:7px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--mut);font-size:15px}
+@media(max-width:760px){.met{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="metodo"><div class="in">
+<h2>Como a conta é feita</h2>
+<div class="met">
+<div><h3>YouTube, vídeos longos</h3><p>RPM = CPM do nicho × parcela de views com anúncio × 55%, que é a parte do criador. Receita = views ÷ 1.000 × RPM. A conta supõe um anúncio por view monetizada.</p><p>O cenário baixo usa o piso do CPM do nicho, o alto usa o teto e o central, o ponto médio. O público no exterior multiplica o RPM na proporção informada. Com o seu RPM real, a faixa desaparece.</p></div>
+<div><h3>YouTube, Shorts</h3><p>Receita = views ÷ 1.000 × RPM de Shorts, com faixa de R$ 0,20 a R$ 2,00 e ponto médio de R$ 1,10. A partir de fevereiro de 2027, a projeção zera essa receita nos meses em que as views de Shorts dos últimos 90 dias (três meses, na conta) ficam abaixo de 10 milhões.</p><p>A simulação supõe um canal já aceito no Programa de Parcerias. Hoje a entrada exige 1.000 inscritos e 4.000 horas de exibição em 12 meses, ou 10 milhões de views de Shorts em 90 dias. Para novos canais, passa em fevereiro de 2027 a 8.000 horas ou 20 milhões de views de Shorts.</p></div>
+<div><h3>Instagram</h3><p>Por alcance: (curtidas + comentários + salvos + envios) ÷ alcance. Por seguidores: (curtidas + comentários) ÷ seguidores. Cada base tem a sua própria referência, porque as duas taxas não são comparáveis entre si.</p><p>Receita = número de publis × preço por formato. Os preços iniciais são as medianas pedidas por criadores brasileiros na faixa de seguidores. São preços pedidos, não contratos fechados, e guias de mercado trazem valores bem maiores. O engajamento não altera o preço automaticamente.</p></div>
+<div><h3>Limites</h3><ul><li>O YouTube não publica RPM por país nem por nicho. As faixas vêm de levantamentos de mercado sem metodologia aberta, e canais reais podem ficar fora delas.</li><li>A receita de anúncios costuma cair em janeiro e fevereiro e subir no fim do ano. A projeção não inclui esse efeito.</li><li>Os valores são brutos, antes de impostos e custos. Não entram Premium, membros, afiliados nem produtos próprios.</li><li>Na projeção, as publis do Instagram ficam constantes.</li></ul></div>
+<div><h3>Busca de canal</h3><p>O YouTube não divulga as views mensais de um canal. O site lê os vídeos publicados nos últimos 90 dias, soma as views e converte em ritmo mensal. Views recentes em vídeos antigos ficam de fora, o que subestima canais com catálogo forte. A alternativa é a média histórica: views totais divididas pela idade do canal.</p><p>A separação entre vídeos longos e Shorts usa as listas do próprio canal e, na falta delas, a duração de até 3 minutos.</p></div>
+<div><h3>Views públicas e views que rendem</h3><p>Desde agosto de 2026, a view pública conta assim que o vídeo começa a tocar, inclusive na reprodução automática. A receita e a regra dos 10 milhões usam views qualificadas, que são menos. Com dados buscados, reduza “Views com anúncio” nos ajustes finos se a estimativa parecer alta.</p><p>As receitas são estimativas deste site, não dados publicados ou aprovados pelo YouTube. A busca usa os serviços de API do YouTube, sujeitos aos <a href="https://www.youtube.com/t/terms">Termos do YouTube</a> e à <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>. Os números buscados expiram em 30 dias neste navegador.</p></div>
+<div style="grid-column:1/-1"><h3>CPM por nicho e RPM resultante, em R$ por mil</h3><div class="scroll"><table id="tn"></table></div></div>
+<div style="grid-column:1/-1"><h3>Fontes, consultadas em 25 de dezembro de 2026</h3><ul id="src"></ul></div>
+</div>
+<footer>Elaborado por Marcelo Barros Marques · <a href="https://marcelomarques221979.substack.com/">marcelomarques221979.substack.com</a><br>Ferramenta independente, sem vínculo com YouTube ou Instagram.</footer>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='simcriadores.v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// CPM (R$ por mil exibições): piso e teto por nicho
+const N=[['Finanças e investimentos',45,90],['Negócios, B2B e software',35,75],['Tecnologia e reviews',20,45],['Educação e concursos',18,40],['Saúde e bem-estar',15,35],['Gastronomia',10,22],['Games e entretenimento',4,12],['Vlogs e lifestyle',3,9],['Humor e memes',2,6]];
+// Preços pedidos (medianas): [teto de seguidores, rótulo, reels baixo, reels mediana, reels alto, stories, feed]
+const P=[[1e3,'até 1 mil',85,150,200,65,100],[5e3,'1 mil a 5 mil',100,150,250,50,100],[1e4,'5 mil a 10 mil',100,200,300,80,150],[5e4,'10 mil a 50 mil',140,200,300,80,150],[5e5,'50 mil a 500 mil',250,500,800,150,425]];
+// Engajamento por alcance: [teto, rótulo, P25, média, P75, P90]
+const EA=[[1e4,'1 mil a 10 mil',1.1,2.4,3.8,5.9],[5e4,'10 mil a 50 mil',.8,1.8,2.9,4.6],[5e5,'50 mil a 500 mil',.5,1.2,2,3.4],[1e6,'500 mil a 1 milhão',.3,.8,1.4,2.3],[1/0,'mais de 1 milhão',.2,.5,.9,1.6]];
+// Engajamento por seguidores: [teto, rótulo, mínimo, máximo]
+const ES=[[1e4,'até 10 mil',3.42,5.67],[5e4,'10 mil a 50 mil',2.15,3.42],[1e5,'50 mil a 100 mil',1.53,2.15],[5e5,'100 mil a 500 mil',1.12,1.53],[1/0,'mais de 500 mil',.81,1.12]];
+const INT=['views','shorts','vids','fol','reach','likes','com','sav','sha','nre','nst','nfe'],DEC=['rpm','mon','srpm','ext','mult','pre','pst','pfe','usd','gy','goal'];
+const D={nome:'Canal de exemplo',niche:2,mode:'nicho',base:'alc',views:500000,shorts:600000,rpm:12,mon:70,srpm:1.1,ext:0,mult:5,vids:8,fol:48000,reach:12000,likes:240,com:14,sav:16,sha:20,nre:2,nst:4,nfe:1,pre:200,pst:80,pfe:150,own:{},usd:5.6779,gy:2,goal:15000,yt:0};
+const EX=[{...D,nome:'Exemplo: games',niche:6,views:2500000,shorts:4500000,fol:120000,reach:26000,likes:700,com:60,sav:30,sha:50,nre:1,nst:2,nfe:0},{...D,nome:'Exemplo: finanças',niche:0,views:180000,shorts:90000,fol:22000,reach:7000,likes:230,com:25,sav:60,sha:35,nre:3,nst:6,nfe:1}];
+let S={...D,own:{}},L=EX.map(e=>({...e,own:{}})),gone=null;
+const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=v=>'R$\u00a0'+nf(v,Math.abs(v)<100&&v?2:0),pct=v=>nf(v,v<10?2:1)+'%';
+const cmp=v=>v<1e4?nf(v):v.toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:1}).replace(/\smi$/,v>=2e6?' milhões':' milhão');
+const vw=v=>cmp(v)+(v>=1e6?' de':'')+' views';
+const parse=(t,dec)=>{t=String(t).replace(/[^\d.,-]/g,'');if(!dec)return Math.min(1e12,+t.replace(/\D/g,'')||0);
+ if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(!/^-?\d*\.\d{1,2}$/.test(t))t=t.replace(/\./g,'');return Math.min(1e9,parseFloat(t)||0)};
+const show=k=>INT.includes(k)?nf(S[k]):S[k].toLocaleString('pt-BR',{maximumFractionDigits:4});
+const lim={mon:[0,100],ext:[0,100],mult:[1,50],gy:[-50,100],usd:[.01,1e3]};
+const clamp=(k,v)=>lim[k]?Math.min(lim[k][1],Math.max(lim[k][0],v)):Math.max(0,v);
+const tier=(T,f)=>T.find(t=>f<t[0])||T[T.length-1];
+const cpm=(n,k)=>k===0?N[n][1]:k===2?N[n][2]:(N[n][1]+N[n][2])/2;
+const rpmN=(s,n,k)=>cpm(n,k)*s.mon/100*.55*(1-s.ext/100+s.ext/100*s.mult);
+const rpmL=(s,k)=>s.mode==='rpm'?s.rpm:rpmN(s,s.niche,k);
+const rpmS=(s,k)=>s.srpm===1.1?[.2,1.1,2][k]:s.srpm;
+const price=(s,f,k)=>{const t=tier(P,s.fol);return s.own[f]?s[f]:f==='pre'?t[2+k]:f==='pst'?t[5]:t[6]};
+const ig=(s,k)=>s.nre*price(s,'pre',k)+s.nst*price(s,'pst',k)+s.nfe*price(s,'pfe',k);
+const RULE=2027*12+1,now=new Date(),M0=now.getFullYear()*12+now.getMonth();
+// Parcelas do mês m (0 = mês atual)
+const month=(s,m,k)=>{const g=1+s.gy/100,sh=j=>s.shorts*g**Math.max(j,0),ok=M0+m<RULE||sh(m)+sh(m-1)+sh(m-2)>=1e7;
+ return[s.views*g**m/1e3*rpmL(s,k),ok?sh(m)/1e3*rpmS(s,k):0,ig(s,k)]};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const year=(s,k)=>sum(Array.from({length:12},(_,i)=>sum(month(s,i+1,k))));
+const rng=(a,b)=>Math.round(a)===Math.round(b)?'sem faixa, porque os valores são seus':'de '+brl(a)+' a '+brl(b);
+const toS=v=>Math.round(1000*Math.log(Math.max(v,1e3)/1e3)/Math.log(5e4)),fromS=p=>{const v=1e3*5e4**(p/1000),q=10**(Math.floor(Math.log10(v))-1);return Math.round(v/q)*q};
+const COL=['var(--long)','var(--short)','var(--insta)'],NAM=['Vídeos longos','Shorts','Publis no Instagram'];
+const mName=(m,o)=>new Date(now.getFullYear(),now.getMonth()+m,1).toLocaleDateString('pt-BR',o);
+
+function fields(){for(const k of[...INT,...DEC])if(document.activeElement!==$(k))$(k).value=show(k);if(document.activeElement!==$('nome'))$('nome').value=S.nome}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,L}))}catch(e){}}
+
+function render(){
+ for(const f of['pre','pst','pfe'])if(!S.own[f])S[f]=price(S,f,1);
+ fields();
+ // YouTube
+ const a=[0,1,2].map(k=>month(S,0,k)),yt=a.map(x=>x[0]+x[1]);
+ $('ytBig').textContent=brl(yt[1]);
+ $('ytSub').textContent=(Math.round(yt[0])===Math.round(yt[2])?'Sem faixa':'De '+brl(yt[0])+' a '+brl(yt[2]))+'. RPM central de '+brl(rpmL(S,1))+' por mil views'+(S.vids?', ou '+brl(a[1][0]/S.vids)+' por vídeo longo':'')+'.';
+ $('ytDt').hidden=!S.yt;if(S.yt)$('ytDt').textContent='Views obtidas no YouTube em '+new Date(S.yt).toLocaleDateString('pt-BR')+'. Você pode ajustar os números.';
+ const v=S.views/1e3,rows=N.map((n,i)=>[n[0],[0,1,2].map(k=>v*rpmN(S,i,k)),S.mode==='nicho'&&S.niche===i,i]);
+ if(S.mode==='rpm')rows.unshift(['Seu RPM',[1,1,1].map(()=>v*S.rpm),true,-1]);
+ const mx=Math.max(1e-9,...rows.map(r=>r[1][2])),foc=document.activeElement?.dataset?.n;
+ $('niches').innerHTML=rows.map(([n,[l,c,h],on,i])=>`<button type="button" data-n="${i}" aria-pressed="${on}" aria-label="${n}: central ${brl(c)}, de ${brl(l)} a ${brl(h)}"><span>${n}</span><i><b style="left:${l/mx*100}%;width:${Math.max(.6,(h-l)/mx*100)}%"></b><u style="left:${c/mx*100}%"></u></i><span>${brl(c)}</span></button>`).join('');
+ if(foc!==undefined)$('niches').querySelector(`[data-n="${foc}"]`)?.focus();
+ const p=toS(S.views);$('scrub').value=p;$('scrub').style.setProperty('--p',Math.min(100,p/10)+'%');$('scrub').setAttribute('aria-valuetext',vw(S.views));
+ $('scrubNow').textContent=vw(S.views)+' por mês';
+ for(const id of['mode','base'])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[id]));
+ $('boxN').hidden=S.mode!=='nicho';$('boxN').style.display=S.mode==='nicho'?'':'none';$('boxR').hidden=S.mode==='nicho';
+ const s90=S.shorts*3;
+ $('shNote').textContent=S.shorts?`Seus Shorts somam cerca de ${vw(s90)} em 90 dias. Para dividir a receita de anúncios de Shorts, o YouTube passa a exigir 10 milhões nesse período. `+(s90>=1e7?'Você já está acima do limite.':`Abaixo disso, ${M0<RULE?'a projeção zera essa receita a partir de fevereiro':'essa receita fica zerada'}; os vídeos longos seguem rendendo.`):'Para dividir a receita de anúncios de Shorts, o canal precisará de 10 milhões de views de Shorts em 90 dias. Os vídeos longos seguem rendendo.';
+ // Instagram
+ $('igName').textContent=S.nome||'Sem nome';$('igFol').textContent=cmp(S.fol)+(S.fol>=1e6?' de':'')+' seguidores';
+ const alc=S.base==='alc',den=alc?S.reach:S.fol,er=den?(S.likes+S.com+(alc?S.sav+S.sha:0))/den*100:0;
+ $('erBig').textContent=den?pct(er):'–';
+ const t=tier(alc?EA:ES,S.fol),max=Math.max(alc?t[5]*1.18:t[3]*1.5,Math.min(er*1.08,(alc?t[5]:t[3])*1.9)),x=q=>Math.min(99,q/max*100);
+ let txt,ticks,ok;
+ if(alc){txt=er<t[2]?'Abaixo de três quartos das contas':er<t[3]?'Abaixo da média das contas':er<t[4]?'Acima da média das contas':er<t[5]?'Entre os 25% melhores perfis':'Entre os 10% melhores perfis';ticks=[[t[2],'25% inferiores'],[t[3],'média'],[t[4],'25% melhores'],[t[5],'10% melhores']];ok=[t[2],t[4]]}
+ else{txt=er<t[2]?'Abaixo do habitual':er<=t[3]?'Dentro do habitual':'Acima do habitual';ticks=[[t[2],'piso habitual'],[t[3],'teto habitual']];ok=[t[2],t[3]]}
+ $('erTxt').textContent=den?`${txt} na faixa de ${t[1]} seguidores.`:'Informe '+(alc?'o alcance':'os seguidores')+' para calcular.';
+ const short=$('gauge').clientWidth<470,ab={'25% inferiores':'P25','25% melhores':'P75','10% melhores':'P90'};
+ $('gauge').innerHTML=`<div class="tr"></div><div class="ok" style="left:${x(ok[0])}%;width:${x(ok[1])-x(ok[0])}%"></div>${ticks.map(([q,n])=>`<div class="tk" style="left:${x(q)}%"><b>${nf(q,q%1&&q*10%1?2:1)}%</b><br>${short&&ab[n]||n}</div>`).join('')}<div class="me" style="left:${x(er)}%"></div>`;
+ $('gauge').setAttribute('aria-label',`Seu engajamento é ${pct(er)}. Referências: `+ticks.map(([q,n])=>n+' '+nf(q,2)+'%').join(', '));
+ $('erForm').textContent=alc?'Curtidas, comentários, salvos e envios divididos pelo alcance.':'Curtidas e comentários divididos pelos seguidores.';
+ const g=[0,1,2].map(k=>ig(S,k)),pt=tier(P,S.fol),allMed=!S.own.pre&&!S.own.pst&&!S.own.pfe;
+ $('igBig').textContent=brl(g[1]);
+ $('igSub').textContent=S.fol>=5e5&&!(S.own.pre&&S.own.pst&&S.own.pfe)?'A pesquisa não tem amostra acima de 500 mil seguidores. Os preços abaixo são da faixa anterior: troque pelos seus.':(g[0]===g[2]?'':'De '+brl(g[0])+' a '+brl(g[2])+', conforme o preço do Reels. ')+(allMed?`Preços medianos pedidos na faixa de ${pt[1]} seguidores.`:'Com preços informados por você.');
+ const pr=price(S,'pre',1),ic=S.reach?pr/S.reach*1e3:0,eng=S.likes+S.com+S.sav+S.sha;
+ $('cpmH').textContent=S.reach?`Seu Reels sai a ${brl(ic)} por mil pessoas alcançadas`:'Informe o alcance para comparar o preço';
+ $('cpmT').textContent=S.reach?`O CPM de mercado citado para publis no Brasil vai de R$ 15 a R$ 35. Com o seu alcance, isso daria de ${brl(S.reach*.015)} a ${brl(S.reach*.035)} por Reels.`+(eng?` Cada interação custa ${brl(pr/eng)} à marca.`:''):'';
+ // Projeção
+ const T=[0,1,2].map(k=>sum(a[k])),Y=[0,1,2].map(k=>year(S,k)),mo=Array.from({length:12},(_,i)=>month(S,i+1,1));
+ $('prT').textContent=`${S.nome||'O cenário'}: ${brl(Y[1])} em 12 meses`;
+ $('f1').textContent=brl(T[1]);$('f1s').textContent=rng(T[0],T[2]);$('f2').textContent=brl(Y[1]);$('f2s').textContent=rng(Y[0],Y[2]);$('f3').textContent='US$ '+nf(Y[1]/S.usd);$('f3s').textContent=S.usd===D.usd?'PTAX de venda de 24/12/2026':'pelo dólar informado';
+ const off=mo.findIndex((q,i)=>S.shorts&&!q[1]),cut=mo.filter(q=>S.shorts&&!q[1]).length;
+ $('prNote').textContent='Cenário central. '+(cut?`A receita de Shorts fica zerada em ${cut} dos 12 meses por causa da regra dos 10 milhões de views.`:'')+(cut?'':'Os valores partem do mês atual e aplicam o crescimento informado.');
+ $('tb').innerHTML='<thead><tr><th>Mês</th>'+NAM.map(n=>`<th>${n}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+mo.map((q,i)=>`<tr><td>${mName(i+1,{month:'short',year:'numeric'})}</td>${q.map(z=>`<td>${brl(z)}</td>`).join('')}<td><b>${brl(sum(q))}</b></td></tr>`).join('')+'</tbody>';
+ const r=rpmL(S,1),nv=r?S.goal/r*1e3:0;
+ $('goalT').innerHTML=r?`São necessárias <b>${vw(nv)} por mês</b> só em vídeos longos, ${S.views?nf(nv/S.views,1)+' vezes as atuais':'partindo de zero'}`+(pr?`, ou <b>${nf(Math.ceil(S.goal/pr))} publis em Reels</b> por mês ao preço atual.`:'.'):'Informe um RPM maior que zero para calcular a meta.';
+ draw(mo);
+ // Comparação
+ const all=[{...S,cur:1},...L],tot=all.map(s=>month(s,0,1)),mm=Math.max(1,...tot.map(sum));
+ $('cmp').innerHTML=all.map((s,i)=>`<div class="row"><div><b>${esc(s.nome||'Sem nome')}</b><span class="sm">${s.cur?'Cenário atual · ':''}${vw(s.views)} · ${s.mode==='rpm'?'RPM próprio':esc(N[s.niche][0])}</span></div><div class="stackb" role="img" aria-label="${NAM.map((n,j)=>n+' '+brl(tot[i][j])).join(', ')}" title="${NAM.map((n,j)=>n+': '+brl(tot[i][j])).join(' · ')}">${tot[i].map((z,j)=>z/mm>.002?`<i style="width:calc(${z/mm*100}% - 2px);background:${COL[j]}"></i>`:'').join('')}</div><div class="t">${brl(sum(tot[i]))}</div><div class="a">${s.cur?'':`<button type="button" data-load="${i-1}" aria-label="Abrir ${esc(s.nome)}">Abrir</button><button type="button" data-del="${i-1}" aria-label="Excluir ${esc(s.nome)}">Excluir</button>`}</div></div>`).join('');
+ $('undo').hidden=!gone;save();
+}
+let last=[];
+function draw(mo){last=mo;const w=$('chart').clientWidth||700,h=320,l=62,b=30,t=26,nar=w<560,tot=mo.map(sum),mx=Math.max(1,...tot);
+ const raw=mx/4,e=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(q=>q*e).find(q=>q>=raw),top=st*Math.ceil(mx/st),y=v=>h-b-(h-b-t)*v/top,bw=(w-l)/12,c=Math.min(46,bw*.66);
+ let o='';for(let q=0;q<=top+st/9;q+=st)o+=`<line x1="${l}" x2="${w}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${l-8}" y="${y(q)+4}" text-anchor="end">${q>=1e4?cmp(q):nf(q,q%1?1:0)}</text>`;
+ o+='<text x="0" y="12">R$ por mês</text>';
+ mo.forEach((q,i)=>{const x0=l+bw*i,x=x0+(bw-c)/2;let acc=0;const tp=q.reduce((m,z,j)=>z?j:m,0);q.forEach((z,j)=>{if(!z)return;const y1=y(acc+z),y0=y(acc)-(acc?2:0),H=Math.max(1,y0-y1),r=j===tp?Math.min(4,H):0;o+=`<path d="M${x} ${y0}V${y0-H+r}q0 ${-r} ${r} ${-r}H${x+c-r}q${r} 0 ${r} ${r}V${y0}z" fill="${COL[j]}"/>`;acc+=z});
+  if(!nar||i%2===0)o+=`<text x="${x0+bw/2}" y="${h-9}" text-anchor="middle">${mName(i+1,{month:'short'}).replace('.','')}${i===0||(M0+i+1)%12===0?'/'+String(Math.floor((M0+i+1)/12)).slice(2):''}</text>`;
+  o+=`<rect class="hit" data-i="${i}" tabindex="0" x="${x0}" y="${t}" width="${bw}" height="${h-b-t}" aria-label="${mName(i+1,{month:'long',year:'numeric'})}: ${brl(tot[i])}"/>`});
+ $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=o}
+const tip=e=>{const i=e.target.dataset?.i;if(i===undefined){$('tip').hidden=true;return}const q=last[i],T=$('tip');T.innerHTML=`<b>${mName(+i+1,{month:'long',year:'numeric'})}</b><br>${NAM.map((n,j)=>n+': '+brl(q[j])).join('<br>')}<br><b>Total: ${brl(sum(q))}</b>`;T.hidden=false;const w=$('chart').clientWidth,cx=62+(w-62)/12*(+i+.5);T.style.left=(cx>w/2?Math.max(0,cx-T.offsetWidth-24):Math.min(w-T.offsetWidth,cx+24))+'px'};
+for(const ev of['pointermove','pointerdown','focusin'])$('chart').addEventListener(ev,tip);
+for(const ev of['pointerleave','focusout'])$('chart').addEventListener(ev,()=>{$('tip').hidden=true});
+
+for(const k of[...INT,...DEC]){const e=$(k);e.addEventListener('input',()=>{S[k]=clamp(k,parse(e.value,DEC.includes(k)));if(['pre','pst','pfe'].includes(k))S.own[k]=1;if(k==='views'||k==='shorts')S.yt=0;render()});e.addEventListener('blur',()=>{e.value=show(k)})}
+$('nome').addEventListener('input',e=>{S.nome=e.target.value;render()});
+$('scrub').addEventListener('input',e=>{S.views=fromS(+e.target.value);S.yt=0;render()});
+$('niches').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.n==='-1')return;S.niche=+b.dataset.n;S.mode='nicho';render()});
+for(const id of['mode','base'])$(id).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;if(id==='mode'&&v==='rpm'&&S.mode!=='rpm')S.rpm=Math.round(rpmL(S,1)*100)/100;S[id]=v;render()});
+$('useMed').addEventListener('click',()=>{S.own={};render()});
+$('useCpm').addEventListener('click',()=>{if(!S.reach)return;S.pre=Math.round(S.reach*.025);S.own={...S.own,pre:1};render()});
+const say=t=>{$('msg').textContent=t};
+const copyOf=s=>{const c={...s,own:{...s.own}};delete c.cur;return c};
+$('save').addEventListener('click',()=>{const c=copyOf(S),i=L.findIndex(s=>s.nome===c.nome);gone=null;if(i>=0)L[i]=c;else L.push(c);say(i>=0?'Cenário atualizado.':'Cenário salvo neste navegador.');render()});
+$('cmp').addEventListener('click',e=>{const d=e.target.dataset;if(d.load!==undefined){gone={S:copyOf(S),L:[...L]};S=copyOf(L[+d.load]);say('Cenário aberto.');render()}else if(d.del!==undefined){gone={S:copyOf(S),L:[...L]};L.splice(+d.del,1);say('Cenário excluído.');render()}});
+$('reset').addEventListener('click',()=>{gone={S:copyOf(S),L:[...L]};S=copyOf(D);R=null;paint();say('Exemplo restaurado.');render()});
+
+// ---- Busca de canal (YouTube Data API v3) ----
+const KK='simcriadores.chave',DAY=864e5,MON=30.4375,preview=/claude/i.test(location.hostname)||!!window.claude;
+let R=null,found=[],turn=0,key='';
+try{key=localStorage.getItem(KK)||''}catch(e){}
+const tell=t=>{$('bMsg').textContent=t};
+const keyUi=()=>{$('chave').value=key;$('kDel').hidden=!key;$('kSum').textContent=key?'Chave da API salva neste navegador':'Configurar a chave da API do YouTube'};
+const api=async(path,q)=>{const u=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({...q,key})),j=await u.json().catch(()=>({}));
+ if(!u.ok){const e=new Error(j.error?.message||'');e.status=u.status;e.why=[...(j.error?.errors||[]),...(j.error?.details||[])].map(x=>x.reason).join(' ')+' '+e.message;throw e}return j};
+const why=e=>{const w=e.why||'';
+ if(!e.status)return'Não foi possível conectar ao YouTube. Verifique a internet ou um bloqueador do navegador e tente de novo.';
+ if(/quota|rateLimit|RATE_LIMIT/i.test(w)||e.status===429)return'A cota diária da sua chave acabou. São 100 buscas por nome ao dia. Com o @identificador ou o link do canal, o limite é bem maior.';
+ if(/API_KEY_INVALID|API key not valid|keyInvalid|keyExpired|expired/i.test(w))return'O Google recusou a chave. Confira se ela foi copiada inteira.';
+ if(/REFERRER|referer/i.test(w))return'A chave está restrita a outro site. No Google Cloud, libere '+$('host').textContent+'.';
+ if(/SERVICE_DISABLED|accessNotConfigured|SERVICE_BLOCKED/i.test(w))return'A YouTube Data API v3 não está liberada para essa chave. Ative-a no projeto e confira as restrições da chave.';
+ return'O YouTube não respondeu como esperado (erro '+e.status+'). Tente de novo em instantes.'};
+const dec=t=>{try{return decodeURIComponent(t)}catch(e){return t}};
+const ref=t=>{t=t.trim();let m;
+ if(m=t.match(/(?:^|channel\/)(UC[\w-]{22})(?![\w-])/))return{id:m[1]};
+ if(m=t.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/)([\w-]{11})/))return{video:m[1]};
+ if(m=t.match(/youtube\.com\/@([^\/?#\s]+)/i)||t.match(/^@([^\s\/?#]+)$/))return{forHandle:dec(m[1])};
+ if(m=t.match(/youtube\.com\/user\/([^\/?#\s]+)/i))return{forUsername:dec(m[1])};
+ if(m=t.match(/youtube\.com\/(?:c\/)?([^\/?#\s]+)/i))return{q:dec(m[1])};
+ return{q:t}};
+const PART={part:'snippet,statistics,contentDetails'};
+const chans=async t=>{const f=ref(t);
+ if(f.video){const v=(await api('videos',{part:'snippet',id:f.video})).items?.[0];return v?(await api('channels',{...PART,id:v.snippet.channelId})).items||[]:[]}
+ if(!f.q)return(await api('channels',{...PART,...f})).items||[];
+ const ids=[...new Set(((await api('search',{part:'snippet',type:'channel',q:f.q,maxResults:6,regionCode:'BR',relevanceLanguage:'pt'})).items||[]).map(i=>i.id?.channelId||i.snippet?.channelId).filter(Boolean))];
+ if(!ids.length)return[];const it=(await api('channels',{...PART,id:ids.join()})).items||[];return ids.map(i=>it.find(c=>c.id===i)).filter(Boolean)};
+// Lê uma lista de vídeos até a data de corte; null quando a lista não existe
+const list=async(pid,cut,max)=>{const out=[];let pageToken='',full=false;try{for(let n=0;n<max;n++){const j=await api('playlistItems',{part:'contentDetails',playlistId:pid,maxResults:50,...(pageToken&&{pageToken})});
+  const it=(j.items||[]).map(i=>({id:i.contentDetails.videoId,t:Date.parse(i.contentDetails.videoPublishedAt)})).filter(i=>i.t);out.push(...it.filter(i=>i.t>=cut));
+  pageToken=j.nextPageToken||'';if(!pageToken||(it.length&&it.every(i=>i.t<cut)))break;if(n===max-1)full=true}}catch(e){if(e.status===404)return null;throw e}return{out,full}};
+const secs=d=>{const m=/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d||'');return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
+const thumb=c=>{const u=c.snippet?.thumbnails?.default?.url||'';return/^https:\/\//.test(u)?`<img class="av" src="${esc(u)}" alt="" referrerpolicy="no-referrer">`:'<span class="av"></span>'};
+const qtd=(v,a,b)=>cmp(v)+(v>=1e6?' de ':' ')+(v===1?a:b);
+const subs=c=>c.statistics?.hiddenSubscriberCount?'inscritos ocultos':qtd(+c.statistics?.subscriberCount||0,'inscrito','inscritos');
+function paint(){
+ $('lista').innerHTML=found.map((c,i)=>`<button type="button" data-c="${i}">${thumb(c)}<span><b>${esc(c.snippet.title)}</b><small>${esc(c.snippet.customUrl||'')} · ${subs(c)}</small></span></button>`).join('');
+ $('achado').hidden=!R;if(!R)return;const c=R.c,b=(k,t,o,x)=>`<button type="button" data-b="${k}" aria-pressed="${R.use===k}"${o?'':' disabled'}>${t}<small>${o?`${qtd(o.l,'view','views')} longas e ${cmp(o.s)} de Shorts por mês`:'Sem vídeos no período'}</small><small>${x}</small></button>`;
+ $('achado').innerHTML=`<div class="ach">${thumb(c)}<div><b><a href="https://www.youtube.com/channel/${esc(c.id)}">${esc(c.snippet.title)}</a></b><span class="sm" style="display:block">${subs(c)} · ${qtd(+c.statistics.viewCount||0,'view','views')} no total · ${qtd(+c.statistics.videoCount||0,'vídeo','vídeos')} · Fonte: YouTube</span></div></div><div class="bases" role="group" aria-label="Base das views mensais">${b('rec','Ritmo recente',R.rec,R.rec?`${nf(R.nl)} longos e ${nf(R.ns)} Shorts em ${nf(R.days)} dias`:'Nada publicado em 90 dias')}${b('his','Média histórica',R.his,'Views totais divididas pela idade do canal')}</div><p class="sm">As views públicas superam as que geram receita. O YouTube também não informa o nicho: escolha-o no painel abaixo.</p>`}
+const rnd=v=>{if(v<100)return Math.round(v);const q=10**(Math.floor(Math.log10(v))-2);return Math.round(v/q)*q};
+function apply(k){const o=R[k];if(!o)return;R.use=k;S.views=rnd(o.l);S.shorts=rnd(o.s);S.vids=Math.round(R.nl/R.days*MON);S.yt=Date.now();paint();render()}
+async function open(c,my){found=[];R=null;paint();tell('Lendo os vídeos recentes de '+c.snippet.title+'…');
+ const now=Date.now(),cut=now-90*DAY,suf=c.id.slice(2),up=c.contentDetails?.relatedPlaylists?.uploads;
+ const[a,sh,lo]=await Promise.all([up?list(up,cut,10):null,list('UUSH'+suf,cut,10),list('UULF'+suf,cut,10)]);
+ const vids=a?.out||[],isS=new Set((sh?.out||[]).map(i=>i.id)),st=[];
+ for(let i=0;i<vids.length;i+=50)st.push(...((await api('videos',{part:'statistics,contentDetails',id:vids.slice(i,i+50).map(v=>v.id).join(),maxResults:50})).items||[]));
+ if(my!==turn)return;
+ const age=Math.max(1,(now-Date.parse(c.snippet.publishedAt))/DAY),old=Math.min(...vids.map(v=>v.t)),days=Math.max(1,Math.round(a?.full?(now-old)/DAY:Math.min(90,age)));
+ let l=0,s=0,nl=0,ns=0;for(const v of st){const w=+v.statistics?.viewCount||0,short=sh?isS.has(v.id):lo?false:secs(v.contentDetails?.duration)<=180;if(short){s+=w;ns++}else{l+=w;nl++}}
+ const h=(+c.statistics?.viewCount||0)/age*MON,f=l+s?s/(l+s):0;
+ R={c,days,nl,ns,use:'',rec:st.length?{l:l/days*MON,s:s/days*MON}:null,his:{l:h*(1-f),s:h*f}};
+ gone={S:copyOf(S),L:[...L]};
+ // Os dados de Instagram dos exemplos não pertencem ao canal buscado
+ const IG=['fol','reach','likes','com','sav','sha','nre','nst','nfe'],ex=[D,...EX].some(e=>IG.every(k=>S[k]===e[k]));
+ if(ex){for(const k of IG)S[k]=0;S.own={}}
+ S.nome=c.snippet.title.slice(0,40);S.mode='nicho';S.ext=0;
+ tell((R.rec?'Views preenchidas pelo ritmo recente.':'O canal não publicou nos últimos 90 dias. Usei a média histórica.')+(a?.full?` O canal publica muito: a conta usa os vídeos dos últimos ${nf(days)} dias.`:'')+(ex?' Zerei os dados de exemplo do Instagram; preencha os do perfil, se quiser somá-los.':''));
+ apply(R.rec?'rec':'his')}
+const busy=async f=>{const my=++turn;$('bGo').disabled=true;try{await f(my)}catch(e){if(my===turn)tell(why(e))}finally{if(my===turn)$('bGo').disabled=preview}};
+$('busca').addEventListener('submit',e=>{e.preventDefault();if(preview)return;const t=$('q').value.trim();key=$('chave').value.trim();
+ if(!t){tell('Digite o nome do canal, o @identificador ou o link.');$('q').focus();return}
+ if(!key){$('kBox').open=true;tell('Para buscar, informe a sua chave da API do YouTube. Ela é gratuita.');$('chave').focus();return}
+ busy(async my=>{found=[];R=null;paint();tell('Buscando…');const c=await chans(t);if(my!==turn)return;
+  try{localStorage.setItem(KK,key)}catch(e){}keyUi();$('kBox').open=false;
+  if(!c.length)tell('Nenhum canal encontrado. Confira a grafia ou cole o link do canal.');else if(c.length===1)await open(c[0],my);else{found=c;paint();tell('Escolha o canal:')}})});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const c=found[+b.dataset.c];busy(my=>open(c,my))}});
+$('achado').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b)apply(b.dataset.b)});
+$('kDel').addEventListener('click',()=>{key='';try{localStorage.removeItem(KK)}catch(e){}keyUi();tell('Chave apagada deste navegador.')});
+$('host').textContent=/^http/.test(location.protocol)&&!preview?location.host+'/*':'seu-usuario.github.io/*';
+if(preview){$('bGo').disabled=true;tell('A busca funciona no site publicado, como no GitHub Pages. Esta prévia no Claude não permite conexão com o YouTube.')}
+keyUi();
+$('undo').addEventListener('click',()=>{if(!gone)return;S=gone.S;L=gone.L;gone=null;say('Desfeito.');render()});
+$('copy').addEventListener('click',async()=>{const a=month(S,0,1),t=`${S.nome||'Cenário'}\nYouTube: ${nf(S.views)} views longas e ${nf(S.shorts)} de Shorts por mês, RPM ${brl(rpmL(S,1))}\n${NAM.map((n,j)=>n+': '+brl(a[j])+' por mês').join('\n')}\nTotal por mês: ${brl(sum(a))} (${rng(sum(month(S,0,0)),sum(month(S,0,2)))})\nTotal em 12 meses: ${brl(year(S,1))}\nEngajamento no Instagram: ${$('erBig').textContent} ${S.base==='alc'?'por alcance':'por seguidores'}\nEstimativa bruta, antes de impostos.`;
+ try{await navigator.clipboard.writeText(t);$('out').hidden=true;say('Resumo copiado.')}catch(e){$('out').hidden=false;$('out').value=t;$('out').select();say('Copie o texto abaixo.')}});
+
+$('tn').innerHTML='<thead><tr><th>Nicho</th><th>CPM</th><th>RPM central</th><th>Faixa do RPM</th></tr></thead><tbody>'+N.map((n,i)=>`<tr><td>${n[0]}</td><td>${n[1]} a ${n[2]}</td><td>${nf(rpmN(D,i,1),2)}</td><td>${nf(rpmN(D,i,0),2)} a ${nf(rpmN(D,i,2),2)}</td></tr>`).join('')+'</tbody>';
+$('src').innerHTML=[['CPM por nicho, views com anúncio (60% a 80%) e RPM de Shorts','bisnis.cam','https://www.bisnis.cam/post/quanto-o-youtube-paga-por-visualizacao/'],['Público dos EUA paga de 5 a 10 vezes mais; o simulador parte de 5','Engaja Fácil','https://engajafacil.com/blog/youtube/quanto-youtube-paga-1000-views'],['Regras do Programa de Parcerias a partir de fevereiro de 2027','Blog do YouTube','https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/'],['Contagem de views públicas desde agosto de 2026','API do YouTube','https://developers.google.com/youtube/v3/revision_history'],['Requisitos atuais do Programa de Parcerias','Ajuda do YouTube','https://support.google.com/youtube/answer/72851?hl=pt-BR'],['Engajamento por alcance, 50 mil contas, 1º trimestre de 2026','Admetrics','https://useadmetrics.com/benchmarks/instagram-engagement-rate-2026'],['Engajamento por seguidores, sem confirmação independente','CreatiCalc','https://creaticalc.com/engagement-rate-benchmarks'],['Preços pedidos por publi no Brasil, outubro de 2026','Veeras','https://veeras.com.br/pesquisa/estado-influencer-marketing-brasil-2026'],['CPM de publis de R$ 15 a R$ 35','Viral','https://viral.doti.gg/blog/quanto-cobrar-por-publi-com-influencer-de-ia-em-2026-tabela-de-precos-por-seguidores-e-nicho'],['PTAX de R$ 5,6779 em 24/12/2026','INCO, com dados do Banco Central','https://inco.vc/mercados/dolar']].map(([a,b,u])=>`<li>${a}: <a href="${u}">${b}</a></li>`).join('');
+
+const good=s=>s&&typeof s==='object'?{...D,...Object.fromEntries(Object.entries(s).filter(([k,v])=>k in D&&typeof v===typeof D[k])),own:{...(s.own||{})},niche:N[s.niche]?s.niche:2}:null;
+// Dados da API do YouTube não podem ser guardados por mais de 30 dias
+const fresh=s=>{if(s&&s.yt&&Date.now()-s.yt>30*864e5){s.views=s.shorts=s.vids=0;s.yt=0}return s};
+const load=d=>{if(d&&d.S){S=fresh(good(d.S))||S;if(Array.isArray(d.L))L=d.L.map(s=>fresh(good(s))).filter(Boolean)}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let W=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w!==W){W=w;render()}});
+const start=d=>{load(d);render();ro.observe($('chart'))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,L}));
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
