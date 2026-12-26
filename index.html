@@ -293,7 +293,8 @@ function render(){
  $('prNote').textContent='Cenário central. '+(cut?`A receita de Shorts fica zerada em ${cut} dos 12 meses por causa da regra dos 10 milhões de views.`:'')+(cut?'':'Os valores partem do mês atual e aplicam o crescimento informado.');
  $('tb').innerHTML='<thead><tr><th>Mês</th>'+NAM.map(n=>`<th>${n}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+mo.map((q,i)=>`<tr><td>${mName(i+1,{month:'short',year:'numeric'})}</td>${q.map(z=>`<td>${brl(z)}</td>`).join('')}<td><b>${brl(sum(q))}</b></td></tr>`).join('')+'</tbody>';
  const r=rpmL(S,1),nv=r?S.goal/r*1e3:0;
- $('goalT').innerHTML=r?`São necessárias <b>${vw(nv)} por mês</b> só em vídeos longos, ${S.views?nf(nv/S.views,1)+' vezes as atuais':'partindo de zero'}`+(pr?`, ou <b>${nf(Math.ceil(S.goal/pr))} publis em Reels</b> por mês ao preço atual.`:'.'):'Informe um RPM maior que zero para calcular a meta.';
+ const gl=a[1][0],pub=pr&&(S.fol||S.own.pre)?`, ou <b>${nf(Math.ceil(S.goal/pr))} publis em Reels</b> por mês ao preço atual`:'',vz=q=>nf(q,q<10?1:0)+(q<2?' vez':' vezes');
+ $('goalT').innerHTML=!S.goal?'Informe uma meta para calcular as views necessárias.':!r?'Informe um RPM maior que zero para calcular a meta.':gl>=S.goal?`<b>Meta atingida.</b> Os vídeos longos já rendem ${brl(gl)} por mês, ${vz(gl/S.goal)} a meta. Para chegar a ela, bastariam ${vw(nv)} por mês.`:(T[1]>=S.goal?`<b>Meta atingida</b> com a soma das fontes: ${brl(T[1])} por mês. Só com vídeos longos, seriam necessárias `:'São necessárias ')+`<b>${vw(nv)} por mês</b>${T[1]>=S.goal?'':' só em vídeos longos'}, ${S.views?vz(nv/S.views)+' as atuais':'partindo de zero'}${pub}.`;
  draw(mo);
  // Comparação
  const all=[{...S,cur:1},...L],tot=all.map(s=>month(s,0,1)),mm=Math.max(1,...tot.map(sum));
